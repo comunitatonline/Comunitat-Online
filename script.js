@@ -39,10 +39,52 @@ if (menuToggle && mainNav) {
   });
 }
 
+// Formulari desplegable de la secció de contacte
+const formToggle = document.getElementById('formToggle');
+const formPanel = document.getElementById('formPanel');
+const contactVisual = document.getElementById('contactVisual');
+const formClose = document.getElementById('formClose');
+const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
+
+function setFormOpen(open) {
+  if (!formPanel) return;
+  if (open && isMobile()) {
+    contactVisual.style.setProperty('--open-h', formPanel.scrollHeight + 'px');
+    contactVisual.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  formPanel.classList.toggle('open', open);
+  contactVisual.classList.toggle('open', open);
+  formPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+  formToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) setTimeout(() => document.getElementById('name').focus({ preventScroll: true }), 450);
+  else formToggle.focus({ preventScroll: true });
+}
+
+if (formToggle && formPanel && contactVisual) {
+  formToggle.addEventListener('click', () => setFormOpen(!formPanel.classList.contains('open')));
+  if (formClose) formClose.addEventListener('click', () => setFormOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && formPanel.classList.contains('open')) setFormOpen(false);
+  });
+  // Al mòbil, si el formulari creix (missatges, canvi de mida), l'alçada s'hi ajusta
+  const fitPanel = () => {
+    if (formPanel.classList.contains('open') && isMobile()) {
+      contactVisual.style.setProperty('--open-h', formPanel.scrollHeight + 'px');
+    }
+  };
+  window.addEventListener('resize', fitPanel);
+  if ('ResizeObserver' in window) new ResizeObserver(fitPanel).observe(formPanel.querySelector('form'));
+  // El botó «Demana un pressupost» del hero porta a contacte i obre el formulari
+  document.querySelectorAll('.hero-actions a[href="#contacte"]').forEach((a) => {
+    a.addEventListener('click', () => setTimeout(() => setFormOpen(true), 600));
+  });
+}
+
 // Formulari de contacte (Web3Forms)
 const form = document.getElementById('contact-form');
 const statusEl = document.getElementById('form-status');
 const submitBtn = document.getElementById('submit-btn');
+const submitLbl = submitBtn ? submitBtn.querySelector('.lbl') || submitBtn : null;
 const privacy = document.getElementById('privacy');
 
 if (form) {
@@ -59,7 +101,7 @@ if (form) {
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = MSG.sending;
+    submitLbl.textContent = MSG.sending;
 
     const formData = new FormData(form);
 
@@ -83,7 +125,7 @@ if (form) {
       statusEl.classList.add('error');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = MSG.send;
+      submitLbl.textContent = MSG.send;
     }
   });
 }
