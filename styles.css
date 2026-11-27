@@ -235,14 +235,20 @@ p strong { color: var(--ink); font-weight: 700; }
 
 /* ===== Contacte: franja clara amb formulari desplegable ===== */
 .contact-split { position: relative; overflow: hidden; background: var(--paper-alt); }
-.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); min-height: 680px; }
+/* La primera columna és el marge que deixa el .container (1160 px), perquè el text quedi alineat amb el logo */
+.contact-grid {
+  display: grid;
+  grid-template-columns: max(0px, calc((100% - 1160px) / 2)) minmax(0, 1fr) minmax(0, 1.12fr);
+  min-height: 680px;
+}
 .contact-copy {
+  grid-column: 2;
   position: relative; z-index: 2;
   display: flex; flex-direction: column; justify-content: center;
   max-width: 540px;
-  padding: 96px 40px 96px 0;
-  margin-left: max(24px, calc(50% - 556px));
+  padding: 96px 40px 96px 24px;
 }
+.contact-visual { grid-column: 3; }
 .kicker { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teal-dark); margin-bottom: 14px; }
 .contact-copy h2 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.12; max-width: 13ch; margin-bottom: 18px; }
 .contact-copy p { font-size: 1.05rem; max-width: 42ch; margin-bottom: 30px; }
@@ -450,7 +456,8 @@ p strong { color: var(--ink); font-weight: 700; }
 
   /* Contacte al mòbil: foto a sota i formulari que s'obre cap avall */
   .contact-grid { grid-template-columns: 1fr; min-height: 0; }
-  .contact-copy { margin-left: 0; max-width: 100%; padding: 60px 24px 28px; }
+  .contact-copy, .contact-visual { grid-column: auto; }
+  .contact-copy { max-width: 100%; padding: 60px 24px 28px; }
   .cta-row { flex-direction: column; }
   .cta-row .btn, .cta-row .btn-primary { flex-basis: auto; max-width: none; width: 100%; justify-content: center; }
   .contact-visual { height: 280px; transition: height .55s var(--ease); }
